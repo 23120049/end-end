@@ -17,3 +17,14 @@ serverFiles:
             annotations:
               summary: Application Deployment has unavailable replicas
               description: Check the affected Deployment and its Pods, then restore the last healthy GitOps revision.
+          - alert: ApplicationImagePullFailure
+            expr: |
+              max by (namespace, pod, container) (
+                kube_pod_container_status_waiting_reason{namespace=~"dev|staging",reason=~"ErrImagePull|ImagePullBackOff"}
+              ) > 0
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: Application container cannot pull its image
+              description: Check the image repository, tag, and registry credentials, then restore a valid image through GitOps. Old replicas may still be serving traffic.
