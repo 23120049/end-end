@@ -1,7 +1,7 @@
-replicaCount: 2
+replicaCount: 3
 
 image:
-  repository: 23120049/nginx-page
+  repository: 23120049/nginx-page-fail-test
   pullPolicy: IfNotPresent
   tag: "e78e6d482a9ff7342c9c7a65b5db1f758674c602"
 
