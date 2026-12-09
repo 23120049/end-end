@@ -68,7 +68,7 @@ api:
   enabled: true
   image:
     repository: 23120049/release-api
-    tag: "b8529cf5b15d2bf57dbabffbb548688a3862f919"
+    tag: "9d5c7cfa579122a939a1d9a0e8fc9e8a18f276ff"
   resources:
     requests:
       cpu: 10m

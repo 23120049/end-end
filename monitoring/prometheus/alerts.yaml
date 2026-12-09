@@ -1,0 +1,19 @@
+# This is a Helm values fragment, loaded after monitoring/values.yaml.
+serverFiles:
+  alerting_rules.yml:
+    groups:
+      - name: application-availability
+        rules:
+          - alert: ApplicationDeploymentUnavailable
+            expr: |
+              max by (namespace, deployment) (
+                kube_deployment_spec_replicas{namespace=~"dev|staging",deployment=~"nginx-page-.*|release-api"}
+              ) - max by (namespace, deployment) (
+                kube_deployment_status_replicas_available{namespace=~"dev|staging",deployment=~"nginx-page-.*|release-api"}
+              ) > 0
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: Application Deployment has unavailable replicas
+              description: Check the affected Deployment and its Pods, then restore the last healthy GitOps revision.

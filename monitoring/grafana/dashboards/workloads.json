@@ -1,0 +1,66 @@
+{
+  "uid": "local-workloads",
+  "title": "Local Kubernetes workloads",
+  "tags": ["gitops", "monitoring"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {"from": "now-1h", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "title": "Available replicas",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "expr": "kube_deployment_status_replicas_available{namespace=~\"dev|staging\",deployment=~\"nginx-page-.*|release-api\"}", "legendFormat": "{{namespace}}/{{deployment}}"}],
+      "fieldConfig": {"defaults": {"min": 0, "unit": "short"}, "overrides": []}
+    },
+    {
+      "id": 2,
+      "title": "Desired replicas",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "expr": "kube_deployment_spec_replicas{namespace=~\"dev|staging\",deployment=~\"nginx-page-.*|release-api\"}", "legendFormat": "{{namespace}}/{{deployment}}"}],
+      "fieldConfig": {"defaults": {"min": 0, "unit": "short"}, "overrides": []}
+    },
+    {
+      "id": 3,
+      "title": "Ready application Pods",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (namespace) (kube_pod_status_ready{namespace=~\"dev|staging\",condition=\"true\"})", "legendFormat": "{{namespace}}"}],
+      "fieldConfig": {"defaults": {"min": 0, "unit": "short"}, "overrides": []}
+    },
+    {
+      "id": 4,
+      "title": "Pod restarts in the last hour",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (namespace) (increase(kube_pod_container_status_restarts_total{namespace=~\"dev|staging\"}[1h]))", "legendFormat": "{{namespace}}"}],
+      "fieldConfig": {"defaults": {"min": 0, "unit": "short"}, "overrides": []}
+    },
+    {
+      "id": 5,
+      "title": "Node CPU usage",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])))", "legendFormat": "{{instance}}"}],
+      "fieldConfig": {"defaults": {"min": 0, "max": 100, "unit": "percent"}, "overrides": []}
+    },
+    {
+      "id": 6,
+      "title": "Node memory usage",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "expr": "node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes", "legendFormat": "{{instance}}"}],
+      "fieldConfig": {"defaults": {"min": 0, "unit": "bytes"}, "overrides": []}
+    }
+  ]
+}

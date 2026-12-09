@@ -1,0 +1,47 @@
+# Values for grafana-community/grafana chart 14.1.0.
+service:
+  type: ClusterIP
+
+persistence:
+  enabled: false
+
+# Created once during bootstrap; never store the password in Git.
+admin:
+  existingSecret: grafana-admin
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 512Mi
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus-server.monitoring.svc.cluster.local
+        isDefault: true
+        editable: false
+
+# The sidecar imports the Git-managed dashboard ConfigMap from monitoring/.
+sidecar:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+  dashboards:
+    enabled: true
+    label: grafana_dashboard
+    labelValue: "1"
+    searchNamespace: monitoring
+    provider:
+      allowUiUpdates: false

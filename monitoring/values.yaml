@@ -1,0 +1,38 @@
+# Values for prometheus-community/prometheus chart 29.40.3.
+# Prometheus, node exporter, kube-state-metrics, and Alertmanager run in monitoring.
+alertmanager:
+  enabled: true
+
+prometheus-pushgateway:
+  enabled: false
+
+kube-state-metrics:
+  enabled: true
+
+prometheus-node-exporter:
+  enabled: true
+  # WSL2 does not provide a shared root mount. HostToContainer fails there.
+  hostRootFsMount:
+    mountPropagation: None
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+server:
+  retention: 2d
+  persistentVolume:
+    enabled: true
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 768Mi
+  service:
+    type: ClusterIP
